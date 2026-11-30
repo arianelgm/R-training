@@ -64,3 +64,39 @@ activite <- activite |>  left_join(lib_csp, by = "prof1")
 count(activite, prof1, lib_csp)
 
 activite |> anti_join(lib_csp, by = "prof1") |> count(prof1)
+
+# Construction d'un indicateur d'âge 
+
+# Contrôle du codage de l'âge
+count(activite, aged) |> head(30) |> print(n = 40)
+
+part_55 <- activite |>
+  mutate(senior = as.numeric(aged) >= 55) |>
+  group_by(zelt) |>
+  summarise(
+    emploi = sum(ipondi),
+    emploi_55 = sum(ipondi * senior),
+    part_senior = emploi_55 / emploi) |> 
+    
+arrange(desc(part_senior))
+
+sum(part_55$emploi)
+
+# Construction du graphique de l'âge
+
+top20 <- part_55 |> 
+  slice_max(part_senior, n=20)
+top20
+
+graph <- ggplot(top20, aes(x = part_senior, y = fct_reorder(as.character(zelt), part_senior))) +
+  geom_col(fill = "#1f3b5c") +
+  scale_x_continuous(labels = scales::percent) +
+  labs(
+    title   = "Les 20 zones d'emploi où la part des 55 ans et plus est la plus forte",
+    x       = "Part des 55 ans et plus dans l'emploi",
+    y       = NULL,
+    caption = "Source : Insee, recensement 2021 (lieu de travail)"
+  ) +
+  theme_minimal()
+
+graph
