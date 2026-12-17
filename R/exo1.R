@@ -29,6 +29,7 @@ names(activite)
 
 #Controle des pondérations et valeurs manquantes
 
+
 sum(activite$ipondi) #somme des pondérations
 nrow(activite)
 colSums(is.na(activite))
@@ -65,7 +66,7 @@ count(activite, prof1, lib_csp)
 
 activite |> anti_join(lib_csp, by = "prof1") |> count(prof1)
 
-# Construction d'un indicateur d'âge 
+# Construction d'un indicateur d'âge
 
 # Contrôle du codage de l'âge
 count(activite, aged) |> head(30) |> print(n = 40)
@@ -76,16 +77,25 @@ part_55 <- activite |>
   summarise(
     emploi = sum(ipondi),
     emploi_55 = sum(ipondi * senior),
-    part_senior = emploi_55 / emploi) |> 
-    
-arrange(desc(part_senior))
+    part_senior = emploi_55 / emploi
+  ) |>
+  
+  arrange(desc(part_senior))
 
 sum(part_55$emploi)
 
 # Construction du graphique de l'âge
 
-top20 <- part_55 |> 
-  slice_max(part_senior, n=20)
+#ajout des libellés de zone d'emploi 
+
+
+lib_sexe <- meta |>
+  filter(cod_var == "SEXE") |>
+  select(sexe = cod_mod, lib_sexe = lib_mod)
+
+
+top20 <- part_55 |>
+  slice_max(part_senior, n = 20)
 top20
 
 graph <- ggplot(top20, aes(x = part_senior, y = fct_reorder(as.character(zelt), part_senior))) +
